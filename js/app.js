@@ -60,3 +60,20 @@ remplirFilieres($("#filtre-filiere"));
 remplirFilieres($("#formulaire select[name=filiere]"));
 await stockage.initialiser(); // await au niveau du module
 await recharger();
+
+// --- Étape 3 : installation
+let invitation = null;
+window.addEventListener("beforeinstallprompt", (ev) => {
+ev.preventDefault(); // on garde l'invitation pour plus tard
+invitation = ev;
+$("#installer").hidden = false;
+});
+$("#installer").addEventListener("click", async () => {
+invitation.prompt();
+await invitation.userChoice; // 'accepted' ou 'dismissed'
+invitation = null;
+$("#installer").hidden = true;
+});
+window.addEventListener("appinstalled", () => { $("#installer").hidden = true; });
+const modeInstalle = matchMedia("(display-mode: standalone)").matches;
+document.body.classList.toggle("installee", modeInstalle);
