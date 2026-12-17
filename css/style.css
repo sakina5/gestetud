@@ -33,3 +33,12 @@ main { grid-template-columns: 2fr 1fr; align-items: start; }
 body.installee .barre { padding-top: max(12px, env(safe-area-inset-top)); }
 .bandeau { background: var(--accent); color: #fff; padding: 8px 16px; display: flex;
 align-items: center; justify-content: space-between; gap: 8px; }
+
+dialog { border: none; border-radius: 16px; width: min(92vw, 480px); background: var(--carte); color: var(--texte);
+}
+dialog::backdrop { background: #0008; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 6px; border-bottom: 1px solid #9aa0c055; }
+#form-note { grid-template-columns: 1fr 90px; margin: 8px 0; }
+#form-note button { grid-column: 1 / -1; }
+.actions { display: flex; justify-content: flex-end; gap: 8px; }

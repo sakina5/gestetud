@@ -1,5 +1,5 @@
 // app.js – contrôleur de l’interface
-import { FILIERES, valider, rechercher, trier } from "./etudiants.js";
+import { FILIERES, MATIERES, valider, rechercher, trier, moyenne } from './etudiants.js';
 import * as stockage from "./stockage.js";
 const $ = (selecteur) => document.querySelector(selecteur);
 let etudiants = [];
@@ -98,3 +98,48 @@ navigator.serviceWorker.addEventListener("controllerchange", () => {
 if (!dejaRecharge) { dejaRecharge = true; location.reload(); }
 });
 }
+
+// --- Étape 6 : fiche de l’étudiant, notes et sauvegarde
+let ficheCourante = null;
+async function ouvrirFiche(matricule) {
+const e = etudiants.find((x) => x.matricule === matricule);
+ficheCourante = e;
+$('#fiche-titre').textContent = `${e.nom} ${e.prenom}`;
+$('#fiche-infos').textContent = `${e.matricule} · ${FILIERES[e.filiere]} · ${e.telephone || 'sans téléphone'}`;
+const notes = await stockage.notesDe(matricule);
+$('#fiche-notes').replaceChildren(...notes.map((n) => {
+const tr = document.createElement('tr');
+for (const v of [MATIERES[n.matiere].libelle, MATIERES[n.matiere].coef, n.note])
+tr.insertCell().textContent = v;
+return tr;
+}));
+const m = moyenne(notes);
+$('#fiche-moyenne').textContent = m === null ? '–' : `${m} / 20`;
+if (!$('#fiche').open) $('#fiche').showModal();
+}
+$('#liste').addEventListener('click', (ev) => {
+const carte = ev.target.closest('li.carte');
+if (carte && !ev.target.closest('button')) ouvrirFiche(carte.dataset.matricule);
+});
+
+for (const [code, m] of Object.entries(MATIERES)) $('#form-note select').add(new Option(m.libelle, code));
+$('#form-note').addEventListener('submit', async (ev) => {
+ev.preventDefault();
+const { matiere, note } = Object.fromEntries(new FormData(ev.target));
+await stockage.enregistrerNote({ matricule: ficheCourante.matricule, matiere, note: Number(note) });
+ev.target.reset();
+await ouvrirFiche(ficheCourante.matricule);
+});
+$('#fermer-fiche').addEventListener('click', () => $('#fiche').close());
+$('#exporter').addEventListener('click', async () => {
+const json = JSON.stringify(await stockage.exporter(), null, 1);
+const lien = document.createElement('a');
+lien.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+lien.download = 'gestetu-sauvegarde.json';
+lien.click();
+});
+$('#importer').addEventListener('change', async (ev) => {
+if (!ev.target.files[0]) return;
+await stockage.importerTout(JSON.parse(await ev.target.files[0].text()));
+await recharger();
+});

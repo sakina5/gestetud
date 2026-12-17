@@ -20,3 +20,14 @@ simplifier(`${e.matricule} ${e.nom} ${e.prenom}`).includes(t));
 export const trier = (etudiants) => [...etudiants].sort((a, b) =>
 a.nom.localeCompare(b.nom, 'fr') || a.prenom.localeCompare(b.prenom, 'fr'));
 
+export const MATIERES = {
+PWA: { libelle: 'Développement PWA', coef: 4 }, BDD: { libelle: 'Bases de données', coef: 3 },
+ALG: { libelle: 'Algorithmique', coef: 3 }, ANG: { libelle: 'Anglais technique', coef: 2 },
+};
+/** Moyenne pondérée par les coefficients, arrondie au centième ; null s’il n’y a aucune note. */
+export function moyenne(notes) {
+const coefs = notes.reduce((s, n) => s + MATIERES[n.matiere].coef, 0);
+if (coefs === 0) return null;
+const total = notes.reduce((s, n) => s + n.note * MATIERES[n.matiere].coef, 0);
+return Math.round((total / coefs) * 100) / 100;
+}
