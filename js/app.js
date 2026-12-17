@@ -77,3 +77,24 @@ $("#installer").hidden = true;
 window.addEventListener("appinstalled", () => { $("#installer").hidden = true; });
 const modeInstalle = matchMedia("(display-mode: standalone)").matches;
 document.body.classList.toggle("installee", modeInstalle);
+
+// --- Étape 4 : service worker et mises à jour
+if ("serviceWorker" in navigator) {
+navigator.serviceWorker.register('sw.js').then((reg) => {
+const proposer = (sw) => {
+$("#maj").hidden = false;
+$("#maj button").onclick = () => sw.postMessage("activer");
+};
+if (reg.waiting && navigator.serviceWorker.controller) proposer(reg.waiting);
+reg.addEventListener("updatefound", () => {
+const nouveau = reg.installing;
+nouveau.addEventListener("statechange", () => {
+if (nouveau.state === "installed" && navigator.serviceWorker.controller) proposer(nouveau);
+});
+});
+});
+let dejaRecharge = !navigator.serviceWorker.controller; // 1re visite : pas de rechargement
+navigator.serviceWorker.addEventListener("controllerchange", () => {
+if (!dejaRecharge) { dejaRecharge = true; location.reload(); }
+});
+}

@@ -31,3 +31,6 @@ main { grid-template-columns: 2fr 1fr; align-items: start; }
 
 .secondaire { background: #fff3; border: 1px solid #fff8; min-height: 36px; padding: 6px 12px; }
 body.installee .barre { padding-top: max(12px, env(safe-area-inset-top)); }
+
+.bandeau { background: var(--accent); color: #fff; padding: 8px 16px; display: flex;
+align-items: center; justify-content: space-between; gap: 8px; }
