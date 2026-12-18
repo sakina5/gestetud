@@ -1,6 +1,7 @@
 // app.js – contrôleur de l’interface
 import { FILIERES, MATIERES, valider, rechercher, trier, moyenne } from './etudiants.js';
 import * as stockage from "./stockage.js";
+import { synchroniser } from './sync.js';
 const $ = (selecteur) => document.querySelector(selecteur);
 let etudiants = [];
 function remplirFilieres(select) {
@@ -41,6 +42,7 @@ if (etudiants.some((x) => x.matricule === e.matricule)) erreurs.push("Ce matricu
 $("#erreur").textContent = erreurs.join(" · ");
 if (erreurs.length) return;
 await stockage.enregistrer(e);
+lancerSynchro();
 ev.target.reset();
 await recharger();
 });
@@ -51,6 +53,7 @@ if (!bouton) return;
 const matricule = bouton.closest("li").dataset.matricule;
 if (confirm(`Supprimer l'étudiant ${matricule} ?`)) {
 await stockage.supprimer(matricule);
+lancerSynchro();
 await recharger();
 }
 });
@@ -143,3 +146,23 @@ if (!ev.target.files[0]) return;
 await stockage.importerTout(JSON.parse(await ev.target.files[0].text()));
 await recharger();
 });
+
+// --- Étape 7 : synchronisation et état du réseau
+let synchroEnCours = null;
+function lancerSynchro() { // une seule synchronisation à la fois
+synchroEnCours ??= synchroniser().then(async (r) => {
+if (r.statut === 'ok') await recharger();
+$('#message').textContent = r.statut === 'ok' ? `Synchronisé (${r.envoyees} envoi(s))` : r.statut;
+synchroEnCours = null;
+return r;
+});
+return synchroEnCours;
+}
+function majReseau() {
+$('#reseau').textContent = navigator.onLine ? 'En ligne' : 'Hors ligne';
+$('#reseau').classList.toggle('ko', !navigator.onLine);
+}
+window.addEventListener('online', () => { majReseau(); lancerSynchro(); });
+window.addEventListener('offline', majReseau);
+majReseau();
+lancerSynchro();
