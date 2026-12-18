@@ -6,12 +6,22 @@ import {
   rechercher,
   trier,
   moyenne,
+  statistiques,
 } from "./etudiants.js";
+import { demarrerRouteur } from "./routeur.js";
 import * as stockage from "./stockage.js";
 import { synchroniser } from "./sync.js";
 import { reduirePhoto, partager, notifier, vibrer } from "./natif.js";
 const $ = (selecteur) => document.querySelector(selecteur);
 let etudiants = [];
+const nombre = new Intl.NumberFormat("fr-FR", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+const heure = new Intl.DateTimeFormat("fr-FR", {
+  hour: "2-digit",
+  minute: "2-digit",
+});
 function remplirFilieres(select) {
   for (const [code, libelle] of Object.entries(FILIERES))
     select.add(new Option(libelle, code));
@@ -43,6 +53,7 @@ function afficher() {
 async function recharger() {
   etudiants = await stockage.tous();
   afficher();
+  if (location.hash === "#/stats") afficherStats(); // statistiques toujours à jour
 }
 $("#formulaire").addEventListener("submit", async (ev) => {
   ev.preventDefault(); // pas de rechargement de la page
@@ -58,6 +69,8 @@ $("#formulaire").addEventListener("submit", async (ev) => {
   lancerSynchro();
   ev.target.reset();
   await recharger();
+  $("#message").textContent = `${e.nom} ${e.prenom} a été ajouté(e).`;
+  location.hash = "#/liste";
 });
 
 $("#liste").addEventListener("click", async (ev) => {
@@ -145,7 +158,8 @@ async function ouvrirFiche(matricule) {
     }),
   );
   const m = moyenne(notes);
-  $("#fiche-moyenne").textContent = m === null ? "–" : `${m} / 20`;
+  $("#fiche-moyenne").textContent =
+    m === null ? "–" : `${nombre.format(m)} / 20`;
   await afficherPhoto(matricule);
   if (!$("#fiche").open) $("#fiche").showModal();
 }
@@ -193,7 +207,9 @@ function lancerSynchro() {
     if (r.envoyees > 0)
       notifier(`${r.envoyees} modification(s) envoyée(s) au serveur`);
     $("#message").textContent =
-      r.statut === "ok" ? `Synchronisé (${r.envoyees} envoi(s))` : r.statut;
+      r.statut === "ok"
+        ? `Synchronisé à ${heure.format(new Date())} (${r.envoyees} envoi(s))`
+        : r.statut;
     synchroEnCours = null;
     return r;
   });
@@ -246,4 +262,24 @@ $("#activer-notif").hidden =
 $("#activer-notif").addEventListener("click", async () => {
   $("#activer-notif").hidden =
     (await Notification.requestPermission()) !== "default";
+});
+
+// --- Étape 9 : statistiques et routeur
+async function afficherStats() {
+  const s = statistiques(etudiants, await stockage.toutesLesNotes());
+  $("#stats").replaceChildren(
+    ...Object.entries(s).map(([code, v]) => {
+      const li = document.createElement("li");
+      li.className = "carte";
+      li.textContent =
+        `${FILIERES[code]} : ${v.effectif} étudiant(s) · moyenne ` +
+        (v.moyenne === null
+          ? "non disponible"
+          : `${nombre.format(v.moyenne)} / 20`);
+      return li;
+    }),
+  );
+}
+demarrerRouteur((vue) => {
+  if (vue === "stats") afficherStats();
 });
