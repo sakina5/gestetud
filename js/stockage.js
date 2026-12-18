@@ -3,6 +3,7 @@ import {
   ouvrirBase,
   req,
   fin,
+  lire,
   lireTout,
   ecrire,
   effacer,
@@ -12,7 +13,7 @@ import {
 } from "./db.js";
 let db;
 export async function initialiser() {
-  db = await ouvrirBase("gestetu", 3, (db, ancienne, tx) => {
+  db = await ouvrirBase("gestetu", 4, (db, ancienne, tx) => {
     if (ancienne < 1) {
       // version 1 : les étudiants
       const s = db.createObjectStore("etudiants", { keyPath: "matricule" });
@@ -42,6 +43,7 @@ export async function initialiser() {
             });
         };
     }
+    if (ancienne < 4) db.createObjectStore("photos"); // clé externe : le matricule
   });
   if ((await compter(db, "etudiants")) === 0) {
     // reprise des données de l’étape 2
@@ -60,13 +62,14 @@ export async function initialiser() {
 export const tous = () => lireTout(db, "etudiants");
 /** Écriture locale ET opération à envoyer, dans la même transaction. */
 export async function enregistrer(e) {
-  const tx = db.transaction(["etudiants", "file_attente"], "readwrite");
+  const tx = db.transaction(['etudiants', 'notes', 'file_attente', 'photos'], 'readwrite');
   tx.objectStore("etudiants").put(e);
   tx.objectStore("file_attente").add({
     action: "enregistrer",
     matricule: e.matricule,
     etudiant: e,
   });
+  tx.objectStore("photos").delete(e.matricule);
   await fin(tx);
 }
 export const operationsEnAttente = () => lireTout(db, "file_attente");
@@ -103,3 +106,6 @@ export async function importerTout(sauvegarde) {
   await importer(db, "etudiants", sauvegarde.etudiants);
   await importer(db, "notes", sauvegarde.notes);
 }
+
+export const photoDe = (matricule) => lire(db, 'photos', matricule);
+export const enregistrerPhoto = (matricule, blob) => ecrire(db, 'photos', blob, matricule);
