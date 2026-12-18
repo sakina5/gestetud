@@ -3,6 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' blob:; connect-src 'self' http://localhost:3001; style-src 'self'; object-src 'none'"
+    />
     <title>GestÉtu</title>
     <link rel="stylesheet" href="css/style.css" />
     <link rel="manifest" href="manifest.json" />
@@ -17,6 +21,7 @@
       <span id="reseau" class="pastille"></span>
       <button id="installer" class="secondaire" hidden>Installer</button>
       <button id="exporter" class="secondaire">Exporter</button>
+      <button id="activer-notif" class="secondaire">Notifications</button>
       <label class="secondaire"
         >Importer <input id="importer" type="file" accept=".json" hidden
       /></label>
@@ -25,6 +30,10 @@
       Nouvelle version disponible <button type="button">Mettre à jour</button>
     </div>
     <p id="message" role="status" aria-live="polite"></p>
+    <nav class="onglets" aria-label="Navigation principale">
+      <a href="#/liste">Liste</a><a href="#/ajout">Ajouter</a
+      ><a href="#/stats">Statistiques</a>
+    </nav>
     <main>
       <section id="vue-liste">
         <h2 tabindex="-1">Étudiants</h2>
@@ -63,6 +72,10 @@
           <button type="submit">Enregistrer</button>
         </form>
       </section>
+      <section id="vue-stats" hidden>
+        <h2 tabindex="-1">Statistiques par filière</h2>
+        <ul id="stats" class="cartes"></ul>
+      </section>
     </main>
     <dialog id="fiche">
       <img id="fiche-photo" alt="" hidden />
@@ -93,6 +106,11 @@
         <button>Ajouter la note</button>
       </form>
       <div class="actions">
+        <label class="bouton"
+          >Photo
+          <input id="photo" type="file" accept="image/*" capture="user" hidden
+        /></label>
+        <button id="partager" type="button">Partager</button>
         <button id="fermer-fiche" type="button">Fermer</button>
       </div>
     </dialog>

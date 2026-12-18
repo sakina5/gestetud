@@ -1,5 +1,5 @@
 // sw.js – service worker de GestÉtu
-const VERSION = "v4"; // à changer à chaque modification de la coquille
+const VERSION = "v6"; // à changer à chaque modification de la coquille
 const CACHE = `gestetu-${VERSION}`;
 const COQUILLE = [
   "./",
@@ -17,6 +17,8 @@ const COQUILLE = [
   "js/db.js",
   "js/config.js",
   "js/sync.js",
+  "js/natif.js",
+  "js/routeur.js",
 ];
 self.addEventListener("install", (ev) => {
   ev.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(COQUILLE)));

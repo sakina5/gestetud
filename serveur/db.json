@@ -66,19 +66,11 @@
     },
     {
       "matricule": "GL3-005",
-      "nom": "MBITSI LANDOU",
-      "prenom": "Sakina",
+      "nom": "NKOUKA",
+      "prenom": "Josué",
       "filiere": "GL",
-      "telephone": "068428059",
+      "telephone": "",
       "id": "GL3-005"
-    },
-    {
-      "matricule": "GL3-006",
-      "nom": "NDZABA",
-      "prenom": "Renaud",
-      "filiere": "RT",
-      "telephone": "069754011",
-      "id": "GL3-006"
     }
   ]
 }
